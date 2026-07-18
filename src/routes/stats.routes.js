@@ -6,6 +6,30 @@ import verifySelf from '../middlewares/verifySelf.js';
 
 const router = Router();
 
+router.get('/stats/public', async (req, res) => {
+  const { users, tasks, submissions } = getCollections();
+
+  const [totalWorkers, totalBuyers, totalTasksPosted, completedAgg] = await Promise.all([
+    users.countDocuments({ role: 'worker' }),
+    users.countDocuments({ role: 'buyer' }),
+    tasks.countDocuments(),
+    submissions
+      .aggregate([
+        { $match: { status: 'approved' } },
+        { $group: { _id: null, count: { $sum: 1 }, coinsPaid: { $sum: '$payable_amount' } } },
+      ])
+      .toArray(),
+  ]);
+
+  res.send({
+    totalWorkers,
+    totalBuyers,
+    totalTasksPosted,
+    totalTasksCompleted: completedAgg[0]?.count || 0,
+    totalCoinsPaidOut: completedAgg[0]?.coinsPaid || 0,
+  });
+});
+
 router.get('/stats/worker/:email', verifyToken, verifyWorker, verifySelf('email'), async (req, res) => {
   const { submissions } = getCollections();
   const email = req.params.email;
