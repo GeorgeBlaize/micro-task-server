@@ -50,3 +50,13 @@ All routes that touch a specific user's data are protected by `verifyToken`, a r
 ## Data Consistency
 
 Every operation that moves coins between accounts (task creation/deletion, submission approval/rejection, withdrawal approval) runs inside a MongoDB session transaction, so a failure partway through can't leave the database in an inconsistent state (e.g. coins deducted but no task created).
+
+## Deployment
+
+This repo includes a `render.yaml` blueprint for [Render](https://render.com) — a persistent Node server rather than a serverless function, which matters here because the app keeps a warm MongoDB connection pool and relies on multi-document transactions; serverless cold starts fight against both.
+
+1. Push this repo to GitHub (already done if you're reading this from there).
+2. In Render, choose **New → Blueprint**, point it at this repo, and it will pick up `render.yaml`.
+3. Set the four environment variables flagged `sync: false` in the Render dashboard (`MONGODB_URI`, `ACCESS_TOKEN_SECRET`, `STRIPE_SECRET_KEY`, `CLIENT_URL` — the last one should be your deployed client's URL).
+4. Once live, Render will poll `GET /health` to confirm the service is up.
+5. Update the client's `VITE_API_URL` to this service's Render URL and redeploy the client.
