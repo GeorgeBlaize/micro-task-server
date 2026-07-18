@@ -83,7 +83,7 @@ router.get('/tasks', async (req, res) => {
   }
 
   const pageNum = Math.max(Number(page), 1);
-  const limitNum = Math.max(Number(limit), 1);
+  const limitNum = Math.min(Math.max(Number(limit), 1), 50);
 
   const cursor = tasks
     .find(query)

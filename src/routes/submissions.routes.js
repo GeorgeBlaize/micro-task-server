@@ -46,7 +46,7 @@ router.get('/submissions/worker/:email', verifyToken, verifyWorker, verifySelf('
   const { submissions } = getCollections();
 
   const pageNum = Math.max(Number(page), 1);
-  const limitNum = Math.max(Number(limit), 1);
+  const limitNum = Math.min(Math.max(Number(limit), 1), 50);
 
   const query = { worker_email: req.params.email };
   const [data, count] = await Promise.all([
