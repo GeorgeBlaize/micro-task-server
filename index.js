@@ -36,6 +36,10 @@ app.get('/', (req, res) => {
   res.send('Micro-Task and Earning Platform server is running');
 });
 
+app.get('/health', (req, res) => {
+  res.send({ status: 'ok', uptime: process.uptime() });
+});
+
 app.use(authRoutes);
 app.use(usersRoutes);
 app.use(tasksRoutes);
