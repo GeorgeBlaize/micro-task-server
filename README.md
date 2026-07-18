@@ -47,6 +47,15 @@ npm start
 
 All routes that touch a specific user's data are protected by `verifyToken`, a role check (`verifyWorker` / `verifyBuyer` / `verifyAdmin`), and — where relevant — `verifySelf`, which confirms the JWT's email matches the resource being requested.
 
+## Sample Data
+
+`npm run seed` populates the database with demo content so the Home page and Worker dashboard aren't empty on a fresh setup:
+
+- 6 demo Worker profiles with varying coin balances (for the Home page leaderboard)
+- 1 demo Buyer (`demo.buyer@tasknest.dev`) with 6 real, browsable tasks
+
+These demo accounts have no Firebase login — they exist purely to populate the leaderboard and task list. Log in with your own real account to submit against the demo tasks. The script is safe to re-run; it only replaces documents it previously seeded (tagged with `seed: true`).
+
 ## Data Consistency
 
 Every operation that moves coins between accounts (task creation/deletion, submission approval/rejection, withdrawal approval) runs inside a MongoDB session transaction, so a failure partway through can't leave the database in an inconsistent state (e.g. coins deducted but no task created).
