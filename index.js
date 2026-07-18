@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 
+import validateEnv from './src/config/validateEnv.js';
 import { connectDB, getClient } from './src/config/db.js';
 import authRoutes from './src/routes/auth.routes.js';
 import usersRoutes from './src/routes/users.routes.js';
@@ -14,6 +15,8 @@ import paymentsRoutes from './src/routes/payments.routes.js';
 import withdrawalsRoutes from './src/routes/withdrawals.routes.js';
 import notificationsRoutes from './src/routes/notifications.routes.js';
 import statsRoutes from './src/routes/stats.routes.js';
+
+validateEnv();
 
 const app = express();
 const port = process.env.PORT || 5000;
