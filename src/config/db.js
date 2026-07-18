@@ -1,4 +1,12 @@
+import dns from 'node:dns';
 import { MongoClient, ServerApiVersion } from 'mongodb';
+
+// Some Windows/corporate networks point Node's resolver at a DNS server that
+// can't answer SRV/TXT queries (needed for mongodb+srv:// URIs), even though
+// the OS resolver works fine for normal lookups. Falling back to public
+// resolvers here avoids ECONNREFUSED on those machines without affecting
+// environments where the default resolver already works.
+dns.setServers([...dns.getServers(), '8.8.8.8', '1.1.1.1']);
 
 const client = new MongoClient(process.env.MONGODB_URI, {
   serverApi: {
