@@ -1,0 +1,43 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+
+import { connectDB } from './src/config/db.js';
+import authRoutes from './src/routes/auth.routes.js';
+import usersRoutes from './src/routes/users.routes.js';
+import tasksRoutes from './src/routes/tasks.routes.js';
+import submissionsRoutes from './src/routes/submissions.routes.js';
+import paymentsRoutes from './src/routes/payments.routes.js';
+import withdrawalsRoutes from './src/routes/withdrawals.routes.js';
+import notificationsRoutes from './src/routes/notifications.routes.js';
+import statsRoutes from './src/routes/stats.routes.js';
+
+const app = express();
+const port = process.env.PORT || 5000;
+
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use(express.json());
+
+app.get('/', (req, res) => {
+  res.send('Micro-Task and Earning Platform server is running');
+});
+
+app.use(authRoutes);
+app.use(usersRoutes);
+app.use(tasksRoutes);
+app.use(submissionsRoutes);
+app.use(paymentsRoutes);
+app.use(withdrawalsRoutes);
+app.use(notificationsRoutes);
+app.use(statsRoutes);
+
+connectDB()
+  .then(() => {
+    app.listen(port, () => {
+      console.log(`Server running on port ${port}`);
+    });
+  })
+  .catch((err) => {
+    console.error('Failed to connect to MongoDB', err);
+    process.exit(1);
+  });
