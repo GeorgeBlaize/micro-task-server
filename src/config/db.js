@@ -15,7 +15,21 @@ export async function connectDB() {
   db = client.db('microTaskDB');
   await db.command({ ping: 1 });
   console.log('Connected to MongoDB');
+  await ensureIndexes();
   return db;
+}
+
+async function ensureIndexes() {
+  await Promise.all([
+    db.collection('users').createIndex({ email: 1 }, { unique: true }),
+    db.collection('tasks').createIndex({ buyer_email: 1 }),
+    db.collection('tasks').createIndex({ required_workers: 1 }),
+    db.collection('submissions').createIndex({ worker_email: 1 }),
+    db.collection('submissions').createIndex({ buyer_email: 1, status: 1 }),
+    db.collection('withdrawals').createIndex({ worker_email: 1 }),
+    db.collection('withdrawals').createIndex({ status: 1 }),
+    db.collection('notifications').createIndex({ toEmail: 1, time: -1 }),
+  ]);
 }
 
 export function getCollections() {
