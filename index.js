@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
+import helmet from 'helmet';
 
 import { connectDB } from './src/config/db.js';
 import authRoutes from './src/routes/auth.routes.js';
@@ -16,6 +17,7 @@ import statsRoutes from './src/routes/stats.routes.js';
 const app = express();
 const port = process.env.PORT || 5000;
 
+app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
