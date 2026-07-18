@@ -5,7 +5,7 @@ import morgan from 'morgan';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 
-import { connectDB } from './src/config/db.js';
+import { connectDB, getClient } from './src/config/db.js';
 import authRoutes from './src/routes/auth.routes.js';
 import usersRoutes from './src/routes/users.routes.js';
 import tasksRoutes from './src/routes/tasks.routes.js';
@@ -49,11 +49,32 @@ app.use(withdrawalsRoutes);
 app.use(notificationsRoutes);
 app.use(statsRoutes);
 
+app.use((req, res) => {
+  res.status(404).send({ message: 'route not found' });
+});
+
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).send({ message: 'internal server error' });
+});
+
 connectDB()
   .then(() => {
-    app.listen(port, () => {
+    const server = app.listen(port, () => {
       console.log(`Server running on port ${port}`);
     });
+
+    const shutdown = async () => {
+      console.log('Shutting down gracefully...');
+      server.close(async () => {
+        await getClient().close();
+        process.exit(0);
+      });
+    };
+
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
   })
   .catch((err) => {
     console.error('Failed to connect to MongoDB', err);
